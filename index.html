@@ -1,0 +1,76 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Kayz Store</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;--p:#6750a4;--on:#fff;--bg:#fef7ff;--s:#f3edf7;--c:#e8def8;--t:#1d1b20;--o:#79747e}
+:root.dark{color-scheme:dark;--p:#d0bcff;--on:#381e72;--bg:#141218;--s:#211f26;--c:#4a4458;--t:#e6e0e9;--o:#938f99}
+*{box-sizing:border-box}body{margin:0;font:16px Roboto,system-ui,sans-serif;background:var(--bg);color:var(--t);padding:16px 16px 100px}
+main{max-width:900px;margin:auto}h1{font-weight:400;font-size:28px}[hidden]{display:none!important}
+.card{background:var(--s);border-radius:28px;padding:20px;margin-bottom:12px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}.grid .card{margin:0}.grid .card:first-child{background:var(--c)}
+.big{font-size:26px;margin-top:8px}
+input,select,button{font:inherit;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--o);background:transparent;color:inherit;padding:0 16px;margin-top:10px}
+select option{background:var(--s)}button{border:0;border-radius:26px;background:var(--p);color:var(--on);font-weight:500;cursor:pointer}button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);padding:12px 8px}
+nav button{margin:0 4px;min-height:40px;padding:0;background:none;color:inherit}nav button.on{background:var(--c)}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:12px 8px;text-align:left;border-bottom:1px solid var(--c)}
+.bars{display:flex;gap:8px;height:140px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;background:var(--p);border-radius:12px;min-height:6px}
+#msg{position:fixed;bottom:84px;left:16px;right:16px;max-width:500px;margin:auto;background:var(--t);color:var(--bg);padding:14px;border-radius:12px}
+</style></head><body><main>
+<h1>Kayz || Store Noktel</h1><div id="msg" hidden></div>
+<form id="login" class="card" hidden><input type="password" id="pw" placeholder="Password admin" required><button>Masuk</button></form>
+<div id="app" hidden>
+<section id="t0"><div class="grid" id="totals"></div><div class="card">Penjualan 7 hari<div class="bars" id="bars"></div></div></section>
+<section id="t1" hidden><div class="card"><input id="q" placeholder="Cari ID atau username"><table id="users"></table></div></section>
+<section id="t2" hidden>
+<form class="card" id="add"><b id="label"></b><input id="val" autocomplete="off" required>
+<select id="cat" hidden></select><button id="next">Lanjut</button></form>
+<div class="card"><table id="accounts"></table></div>
+<form class="card" id="newcat"><input id="catname" placeholder="Nama kategori baru" required><button>Tambah Kategori</button></form></section>
+<nav></nav></div></main>
+<script>
+const $=id=>document.getElementById(id), rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+let data, step='start', token='';
+const tg=window.Telegram?.WebApp, inTg=!!tg?.initData;
+document.documentElement.classList.toggle('dark',inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
+if(inTg){tg.ready();tg.expand()}
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,4000)};
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+const table=(id,head,rows)=>$(id).replaceChildren(...[head,...rows].map((r,i)=>{const tr=el('tr');tr.append(...r.map(c=>el(i?'td':'th',c)));return tr}));
+async function api(path,body){
+  const headers={...(body&&{'Content-Type':'application/json'}),...(token&&{Authorization:'Bearer '+token})};
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers,body:body&&JSON.stringify(body)});
+  const j=await r.json();
+  if(r.status===401){$('app').hidden=true;$('login').hidden=false}
+  if(!r.ok)throw new Error(j.error);
+  return j;
+}
+const users=()=>table('users',['ID','Username','Saldo','Order'],data.users.filter(u=>(u.id+' '+u.username).toLowerCase().includes($('q').value.toLowerCase())).map(u=>[u.id,u.username,rp(u.balance),u.orders]));
+async function load(){
+  data=await api('stats');$('login').hidden=true;$('app').hidden=false;
+  const t=data.totals;
+  $('totals').replaceChildren(...[['Pendapatan',rp(t.revenue)],['User',t.users],['Order',t.orders],['Stok tersedia',t.available],['Terjual',t.sold],['Total saldo user',rp(t.balance)]].map(([k,v])=>{const c=el('div',k);c.className='card';const b=el('div',v);b.className='big';c.append(b);return c}));
+  const max=Math.max(1,...data.days.map(d=>d.value));
+  $('bars').replaceChildren(...data.days.map(d=>{const c=el('div'),i=el('i');i.style.height=d.value/max*100+'px';c.title=rp(d.value);c.append(i,d.label);return c}));
+  users();
+  table('accounts',['Nomor','Harga','Kategori','Status'],data.accounts.map(a=>[a.phone,rp(a.price),a.category,a.status==='sold'?'Terjual':'Tersedia']));
+  $('cat').replaceChildren(new Option('Tanpa kategori',''),...data.categories.map(c=>new Option(c.name,c.id)));
+}
+function setStep(s){
+  step=s;const [label,type]={start:['Tambah akun: nomor telepon (+62...)','tel'],code:['Kode OTP','text'],password:['Password 2FA','password'],save:['Harga jual','number']}[s];
+  $('label').textContent=label;$('val').type=type;$('val').value='';$('cat').hidden=s!=='save';
+}
+const submit=(id,fn)=>$(id).onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await fn()}catch(x){say(x.message);if(id==='add')setStep('start')}b.disabled=false};
+submit('login',async()=>{await api('login',{password:$('pw').value});$('pw').value='';await load()});
+submit('add',async()=>{
+  const v=$('val').value;
+  const {next}=await api('account/'+step,step==='save'?{price:v,categoryId:$('cat').value}:{value:v});
+  if(next==='done'){say('Akun ditambahkan');setStep('start');await load()}else setStep(next);
+});
+submit('newcat',async()=>{await api('category',{name:$('catname').value});$('catname').value='';await load()});
+$('q').oninput=users;
+['Statistik','User','Akun',inTg?'Tutup':'Keluar'].forEach((name,i)=>{const b=el('button',name);if(!i)b.className='on';b.onclick=async()=>{
+  if(i===3){await api('logout',{}).catch(()=>{});return inTg?tg.close():location.reload()}
+  document.querySelectorAll('nav button').forEach(x=>x.className=x===b?'on':'');[0,1,2].forEach(n=>$('t'+n).hidden=n!==i);load().catch(x=>say(x.message))};document.querySelector('nav').append(b)});
+setStep('start');
+(async()=>{if(inTg){token=(await api('tg-login',{initData:tg.initData})).token;}await load()})().catch(x=>{if(inTg)say(x.message)});
+</script></body></html>
