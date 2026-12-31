@@ -1,20 +1,24 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Kayz Store</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:light dark;--p:#6750a4;--on:#fff;--bg:#fef7ff;--s:#f3edf7;--c:#e8def8;--t:#1d1b20;--o:#79747e}
-:root.dark{color-scheme:dark;--p:#d0bcff;--on:#381e72;--bg:#141218;--s:#211f26;--c:#4a4458;--t:#e6e0e9;--o:#938f99}
-*{box-sizing:border-box}body{margin:0;font:16px Roboto,system-ui,sans-serif;background:var(--bg);color:var(--t);padding:16px 16px 100px}
-main{max-width:900px;margin:auto}h1{font-weight:400;font-size:28px}[hidden]{display:none!important}
-.card{background:var(--s);border-radius:28px;padding:20px;margin-bottom:12px;overflow-x:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}.grid .card{margin:0}.grid .card:first-child{background:var(--c)}
-.big{font-size:26px;margin-top:8px}
-input,select,button{font:inherit;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--o);background:transparent;color:inherit;padding:0 16px;margin-top:10px}
-select option{background:var(--s)}button{border:0;border-radius:26px;background:var(--p);color:var(--on);font-weight:500;cursor:pointer}button:disabled{opacity:.5}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);padding:12px 8px}
-nav button{margin:0 4px;min-height:40px;padding:0;background:none;color:inherit}nav button.on{background:var(--c)}
-table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:12px 8px;text-align:left;border-bottom:1px solid var(--c)}
-.bars{display:flex;gap:8px;height:140px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;background:var(--p);border-radius:12px;min-height:6px}
-#msg{position:fixed;bottom:84px;left:16px;right:16px;max-width:500px;margin:auto;background:var(--t);color:var(--bg);padding:14px;border-radius:12px}
+:root{color-scheme:light;--bg:#fff4e0;--card:#fff;--ink:#111;--line:#111;--y:#ffd23f;--pink:#ff6b9d;--b:#5b8cff;--g:#4ade80;--p:var(--b)}
+:root.dark{color-scheme:dark;--bg:#17171c;--card:#24242c;--ink:#fff;--line:#fff}
+*{box-sizing:border-box}body{margin:0;font:600 16px "Space Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px 16px 110px}
+main{max-width:900px;margin:auto}[hidden]{display:none!important}
+h1{display:inline-block;margin:4px 0 20px;padding:10px 14px;font-size:22px;font-weight:900;text-transform:uppercase;background:var(--y);color:#111;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);transform:rotate(-1deg)}
+.card{background:var(--card);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:16px;margin-bottom:18px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:18px}.grid .card{margin:0;color:#111;background:var(--y)}
+.grid .card:nth-child(2){background:var(--pink)}.grid .card:nth-child(3){background:var(--b)}.grid .card:nth-child(4){background:var(--g)}.grid .card:nth-child(5){background:var(--pink)}
+.big{font-size:26px;font-weight:900;margin-top:8px}
+input,select,button{font:inherit;width:100%;min-height:52px;border:3px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);padding:0 14px;margin-top:12px}
+input:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--b)}
+button{background:var(--g);color:#111;font-weight:900;text-transform:uppercase;box-shadow:4px 4px 0 var(--line);cursor:pointer}
+button:active{transform:translate(4px,4px);box-shadow:none}button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--line)}
+nav button{margin:0;min-height:46px;padding:0;font-size:13px;background:var(--card);color:var(--ink)}nav button.on{background:var(--y);color:#111}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px}td,th{padding:10px;text-align:left;border:2px solid var(--line)}th{background:var(--b);color:#111;text-transform:uppercase;font-size:13px}
+.bars{display:flex;gap:10px;height:150px;align-items:flex-end;margin-top:12px}.bars div{flex:1;text-align:center;font-size:12px}.bars i{display:block;background:var(--pink);border:3px solid var(--line);min-height:8px}
+#msg{position:fixed;z-index:1;bottom:100px;left:16px;right:22px;max-width:500px;margin:auto;background:var(--y);color:#111;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:14px}
 </style></head><body><main>
 <h1>Kayz || Store Noktel</h1><div id="msg" hidden></div>
 <form id="login" class="card" hidden><input type="password" id="pw" placeholder="Password admin" required><button>Masuk</button></form>
@@ -53,7 +57,9 @@ async function load(){
   $('bars').replaceChildren(...data.days.map(d=>{const c=el('div'),i=el('i');i.style.height=d.value/max*100+'px';c.title=rp(d.value);c.append(i,d.label);return c}));
   users();
   table('accounts',['Nomor','Harga','Kategori','Status'],data.accounts.map(a=>[a.phone,rp(a.price),a.category,a.status==='sold'?'Terjual':'Tersedia']));
+  const picked=$('cat').value;
   $('cat').replaceChildren(new Option('Tanpa kategori',''),...data.categories.map(c=>new Option(c.name,c.id)));
+  $('cat').value=data.categories.some(c=>c.id===picked)?picked:'';
 }
 function setStep(s){
   step=s;const [label,type]={start:['Tambah akun: nomor telepon (+62...)','tel'],code:['Kode OTP','text'],password:['Password 2FA','password'],save:['Harga jual','number']}[s];
@@ -73,4 +79,14 @@ $('q').oninput=users;
   document.querySelectorAll('nav button').forEach(x=>x.className=x===b?'on':'');[0,1,2].forEach(n=>$('t'+n).hidden=n!==i);load().catch(x=>say(x.message))};document.querySelector('nav').append(b)});
 setStep('start');
 (async()=>{if(inTg){token=(await api('tg-login',{initData:tg.initData})).token;}await load()})().catch(x=>{if(inTg)say(x.message)});
+// Segarkan data tiap 5 detik selama halaman terbuka
+let busy=false;
+async function refresh(){
+  if(busy||document.hidden||$('app').hidden)return;
+  busy=true;
+  try{await load()}catch(x){say(x.message)}
+  busy=false;
+}
+setInterval(refresh,5000);
+document.addEventListener('visibilitychange',refresh);
 </script></body></html>
