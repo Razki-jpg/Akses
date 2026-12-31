@@ -1,6 +1,6 @@
 // Meneruskan /api/* dari Vercel (HTTPS) ke API bot di panel
 export default async function handler(req, res) {
-  const base = (process.env.BOT_API_URL || 'http://31.58.158.191:7130').replace(/\/+$/, '');
+  const base = (process.env.BOT_API_URL || 'http://31.57.178.188:7106').replace(/\/+$/, '');
   if (!base) return res.status(500).json({ error: 'BOT_API_URL belum diisi di Vercel' });
 
   const path = String(req.query.path || '');
